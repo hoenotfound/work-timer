@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Work Timer</title>
+    <!-- Import Inter Font for a premium modern look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --text-tertiary: #94a3b8;
+            
+            /* Brand Colors */
+            --brand-dark: #0f172a;
+            --accent-green: #10b981;
+            --accent-green-hover: #059669;
+            --accent-green-subtle: #d1fae5;
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+            --danger-subtle: #fee2e2;
+            
+            /* UI Elements */
+            --border-color: #e2e8f0;
+            --input-bg: #f8fafc;
+            --radius-lg: 16px;
+            --radius-md: 8px;
+            --radius-sm: 6px;
+            
+            /* Shadows */
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+
+        /* Dark Theme Variables */
+        [data-theme="dark"] {
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-tertiary: #475569;
+            
+            --brand-dark: #f1f5f9; /* Invert logic for primary buttons */
+            --border-color: #334155;
+            --input-bg: #334155;
+            
+            --accent-green-subtle: rgba(16, 185, 129, 0.2);
+            --danger-subtle: rgba(239, 68, 68, 0.2);
+            
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            line-height: 1.5;
+            padding: 32px 20px;
+            min-height: 100vh;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            margin-bottom: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-left h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.025em;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-greeting {
+            font-size: 0.9rem; 
+            color: var(--text-secondary); 
+            margin-top: 4px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .header-greeting:hover {
+            color: var(--accent-green);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .icon-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .icon-btn:hover {
+            border-color: var(--text-primary);
+            color: var(--text-primary);
+            transform: translateY(-1px);
+        }
+        
+        .icon-btn-sm {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-tertiary);
+            padding: 6px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .icon-btn-sm:hover {
+            color: var(--text-primary);
+            background-color: var(--bg-body);
+            border-color: var(--border-color);
+        }
+
+        /* Cards */
+        .card {
+            background-color: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 24px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        /* Stat Grid */
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 120px;
+        }
+
+        .stat-icon {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: var(--text-tertiary);
+            opacity: 0.2;
+            transform: scale(1.5);
+            pointer-events: none;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.05em;
+            margin-top: 4px;
+        }
+
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .text-green { color: var(--accent-green); }
+
+        /* Progress Bar */
+        .progress-container {
+            padding-bottom: 8px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+        
+        .clickable-label {
+            cursor: pointer;
+            border-bottom: 1px dashed var(--text-secondary);
+        }
+        .clickable-label:hover {
+            color: var(--accent-green);
+            border-color: var(--accent-green);
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 28px;
+            background-color: var(--bg-body); /* Adaptive bg */
+            border-radius: 999px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px 0 rgb(0 0 0 / 0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-green) 0%, var(--accent-green-hover) 100%);
+            width: 0%;
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        /* Striped animation for progress */
+        .progress-fill::after {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background-image: linear-gradient(
+                45deg,
+                rgba(255, 255, 255, 0.15) 25%,
+                transparent 25%,
+                transparent 50%,
+                rgba(255, 255, 255, 0.15) 50%,
+                rgba(255, 255, 255, 0.15) 75%,
+                transparent 75%,
+                transparent
+            );
+            background-size: 1rem 1rem;
+            opacity: 0.3;
+        }
+
+        .progress-fill.complete {
+            background: linear-gradient(90deg, #059669 0%, #047857 100%);
+        }
+
+        /* Controls */
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 32px;
+            align-items: start;
+        }
+
+        @media (max-width: 768px) {
+            .controls-grid { grid-template-columns: 1fr; }
+        }
+
+        .control-group h3 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            letter-spacing: 0.05em;
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+        }
+
+        /* Inputs & Buttons */
+        .input-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            align-items: center;
+        }
+
+        input[type="time"] {
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 0.95rem;
+            font-family: inherit;
+            background: var(--input-bg);
+            color: var(--text-primary);
+            transition: all 0.2s;
+            outline: none;
+        }
+
+        input[type="time"]:focus {
+            border-color: var(--text-primary);
+            box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.1);
+        }
+        
+        [data-theme="dark"] input[type="time"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+        }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border-radius: var(--radius-md);
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+            font-family: 'Inter', sans-serif;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        .btn-green {
+            background-color: var(--accent-green);
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.2);
+        }
+        .btn-green:hover {
+            background-color: var(--accent-green-hover);
+            box-shadow: 0 6px 8px -1px rgba(16, 185, 129, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            background-color: var(--brand-dark);
+            color: var(--bg-card); /* Inverted for dark mode support */
+        }
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn-danger {
+            background-color: var(--bg-card);
+            border: 1px solid var(--danger-subtle);
+            color: var(--danger);
+        }
+        .btn-danger:hover {
+            background-color: var(--danger-subtle);
+            border-color: var(--danger);
+        }
+
+        .btn-outline {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+        .btn-outline:hover {
+            border-color: var(--text-primary);
+            background-color: var(--bg-body);
+        }
+
+        /* AI Section - Special Styling */
+        .ai-card {
+            border: 1px solid #e0e7ff;
+            background: linear-gradient(to bottom right, var(--bg-card), #f5f3ff);
+        }
+        [data-theme="dark"] .ai-card {
+            background: linear-gradient(to bottom right, var(--bg-card), #1e1b4b);
+            border-color: #312e81;
+        }
+
+        .ai-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #6366f1;
+        }
+
+        .btn-sparkle {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 10px rgba(99, 102, 241, 0.3);
+        }
+        .btn-sparkle:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px rgba(99, 102, 241, 0.4);
+        }
+
+        .ai-output {
+            margin-top: 16px;
+            padding: 16px;
+            background-color: var(--bg-card);
+            border-radius: var(--radius-md);
+            border: 1px solid #e0e7ff;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #4f46e5;
+            box-shadow: var(--shadow-sm);
+            white-space: pre-wrap;
+            animation: fadeIn 0.5s ease;
+        }
+        [data-theme="dark"] .ai-output {
+            border-color: #312e81;
+            color: #a5b4fc;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            margin-bottom: 12px;
+            font-family: inherit;
+            resize: vertical;
+            background: var(--input-bg);
+            color: var(--text-primary);
+            transition: border 0.2s;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background-color: var(--bg-body);
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-align: left;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background-color: var(--bg-body); }
+
+        /* Status Dot */
+        .status-container {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 12px;
+            background: var(--bg-body);
+            border-radius: 99px;
+            font-size: 0.85rem;
+            margin-top: 12px;
+        }
+        .status-dot {
+            height: 8px;
+            width: 8px;
+            background-color: var(--text-tertiary);
+            border-radius: 50%;
+            margin-right: 8px;
+            transition: all 0.3s;
+        }
+        .status-dot.active {
+            background-color: var(--accent-green);
+            box-shadow: 0 0 0 3px var(--accent-green-subtle);
+        }
+        
+        .hidden { display: none; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .summary-stats {
+            display: flex;
+            gap: 24px;
+        }
+        .summary-stat-item {
+            display: flex;
+            flex-direction: column;
+        }
+        .summary-stat-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+        .summary-stat-val {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        /* Feature: Active Pulsing Animation */
+        @keyframes pulse-green {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); border-color: var(--accent-green); }
+            70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); border-color: var(--accent-green); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); border-color: var(--border-color); }
+        }
+        .card.active-timer {
+            animation: pulse-green 2s infinite;
+            transition: border-color 0.3s;
+        }
+        
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-content {
+            background: var(--bg-card);
+            padding: 24px;
+            border-radius: var(--radius-lg);
+            width: 90%;
+            max-width: 400px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-color);
+            transform: translateY(20px);
+            transition: transform 0.2s;
+        }
+        .modal-overlay.open .modal-content {
+            transform: translateY(0);
+        }
+        .modal-header {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="header-left">
+            <h1>
+                <!-- Logo Icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></svg>
+                <span id="appTitleText">Work Timer</span>
+            </h1>
+            <div class="header-greeting" id="greetingDisplay" title="Click to edit name">
+                Hello, Friend <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>
+            </div>
+        </div>
+        
+        <div class="header-actions">
+            <button class="icon-btn" id="btnThemeToggle" title="Toggle Dark Mode">
+                <!-- Sun Icon (default) -->
+                <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Stat Cards Grid -->
+    <div class="grid-4">
+        <div class="card stat-card">
+            <svg class="stat-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <div class="stat-label">Current Time</div>
+            <div class="stat-value font-mono" id="clock">00:00:00</div>
+        </div>
+        <div class="card stat-card">
+            <svg class="stat-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg>
+            <div class="stat-label">Started At</div>
+            <div class="stat-value" id="startTimeDisplay">--:--</div>
+        </div>
+        <div class="card stat-card" id="cardHoursWorked">
+            <svg class="stat-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+            <div class="stat-label">Hours Worked</div>
+            <div class="stat-value" id="hoursWorkedDisplay">0h 0m</div>
+        </div>
+        <div class="card stat-card">
+            <svg class="stat-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 12l-4-4-4 4"/><path d="M12 16V8"/></svg>
+            <div class="stat-label">Remaining</div>
+            <div class="stat-value" id="timeRemainingDisplay">9h 0m left</div>
+        </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="card progress-container">
+        <div class="progress-header">
+            <span>Daily Goal <span id="goalText" class="clickable-label" title="Click to change goal">(9h)</span></span>
+            <span id="progressPercent">0.0%</span>
+        </div>
+        <div class="progress-track">
+            <div class="progress-fill" id="progressBar" style="width: 0%">
+                0h 0m
+            </div>
+        </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="card controls-grid">
+        
+        <!-- Timer Controls -->
+        <div class="control-group">
+            <h3>Live Action</h3>
+            <div class="btn-group">
+                <button class="btn-green" id="btnStartNow">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    Start Timer
+                </button>
+                <button class="btn-primary" id="btnStopNow">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/></svg>
+                    Stop Timer
+                </button>
+                <button class="btn-danger" id="btnReset">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                    Reset
+                </button>
+            </div>
+            <div class="status-container">
+                <span id="statusIndicator" class="status-dot"></span> 
+                <span id="statusText" style="font-weight: 500; color: var(--text-secondary);">Idle</span>
+            </div>
+        </div>
+
+        <!-- Custom Time Controls -->
+        <div class="control-group">
+            <h3>Manual Entry</h3>
+            <div class="input-row">
+                <input type="time" id="manualTimeInput">
+            </div>
+            <div class="btn-group">
+                <button class="btn-outline" id="btnManualStart">Set Start</button>
+                <button class="btn-outline" id="btnManualStop">Set Stop</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Assistant -->
+    <div class="card ai-card">
+        <div class="section-header">
+            <div class="ai-header">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                <span style="font-weight: 600; font-size: 1.1rem;">AI Assistant</span>
+            </div>
+            <span style="font-size: 0.75rem; background: #e0e7ff; color: #4338ca; padding: 4px 8px; border-radius: 4px; font-weight: 600;">BETA</span>
+        </div>
+        
+        <div class="controls-grid">
+            <!-- Planner -->
+            <div class="control-group" style="border-bottom: none;">
+                <h3 style="border-color: #c7d2fe;">Smart Planner</h3>
+                <textarea id="plannerInput" rows="2" placeholder="Enter tasks to plan your day..."></textarea>
+                <button class="btn-sparkle" id="btnPlan" style="width:100%">
+                    Generate Schedule ✨
+                </button>
+                <div id="plannerOutput" class="ai-output hidden"></div>
+            </div>
+            <!-- Review -->
+            <div class="control-group" style="border-bottom: none;">
+                <h3 style="border-color: #c7d2fe;">Coach</h3>
+                <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.4;">
+                    Analyze your logs to get insights on your focus, breaks, and rhythm.
+                </p>
+                <button class="btn-sparkle" id="btnReview" style="width:100%">
+                    Analyze My Day ✨
+                </button>
+                <div id="reviewOutput" class="ai-output hidden"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summaries -->
+    <div class="card summary-section">
+        <div class="section-header">
+            <div class="summary-stats">
+                <div class="summary-stat-item">
+                    <span class="summary-stat-label">This Week</span>
+                    <span class="summary-stat-val" id="weeklyTotal">0h 0m</span>
+                </div>
+                <div class="summary-stat-item">
+                    <span class="summary-stat-label">This Month</span>
+                    <span class="summary-stat-val" id="monthlyTotal">0h 0m</span>
+                </div>
+            </div>
+            <button class="btn-outline" id="btnDownloadCSV">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                CSV Export
+            </button>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+            <h4 id="tableTitle" style="font-size: 0.9rem; margin:0; color: var(--text-primary);">Today's Sessions</h4>
+            <button class="icon-btn-sm" id="btnToggleHistory" style="font-size:0.8rem; gap:6px; padding: 4px 10px;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 6v6l4 2"/></svg>
+                <span id="historyBtnText">View History</span>
+            </button>
+        </div>
+
+        <div class="table-container">
+            <table id="sessionTable">
+                <thead id="tableHead">
+                    <!-- Injected via JS -->
+                </thead>
+                <tbody id="sessionListBody">
+                    <!-- Rows injected via JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- Edit Session Modal -->
+<div class="modal-overlay" id="editModal">
+    <div class="modal-content">
+        <div class="modal-header">Edit Session</div>
+        <div class="input-group" style="margin-bottom:16px;">
+            <label style="display:block; font-size:0.85rem; color:var(--text-secondary); margin-bottom:6px;">Start Time</label>
+            <input type="time" id="editStartTime" style="width:100%">
+        </div>
+        <div class="input-group" style="margin-bottom:16px;">
+            <label style="display:block; font-size:0.85rem; color:var(--text-secondary); margin-bottom:6px;">End Time</label>
+            <input type="time" id="editEndTime" style="width:100%">
+        </div>
+        <div class="modal-actions">
+            <button class="btn-danger" id="btnDeleteSession" style="margin-right:auto;">Delete</button>
+            <button class="btn-outline" id="btnCancelEdit">Cancel</button>
+            <button class="btn-green" id="btnSaveEdit">Save Changes</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- Constants & Config ---
+    const SHORT_SESSION_WARNING_MS = 5 * 60 * 1000; // 5 minutes
+    const STORAGE_KEY_DATA = 'workSessions';
+    const STORAGE_KEY_PREFS = 'workPrefs';
+
+    // Fill this locally, but do not commit your real key
+    const apiKey = ""; // e.g. "AIza..."; leave empty in the GitHub version
+
+    // Default Settings
+    let settings = {
+        name: 'Friend',
+        targetHours: 9,
+        theme: 'light'
+    };
+
+    // --- State ---
+    let workData = {}; 
+    let currentEditDateKey = null;
+    let currentEditIndex = null;
+    let viewMode = 'today'; // 'today' or 'history'
+
+    // --- DOM Elements ---
+    const els = {
+        // Stat Cards
+        clock: document.getElementById('clock'),
+        startTime: document.getElementById('startTimeDisplay'),
+        hoursWorked: document.getElementById('hoursWorkedDisplay'),
+        timeRemaining: document.getElementById('timeRemainingDisplay'),
+        
+        // Progress
+        progressPercent: document.getElementById('progressPercent'),
+        progressBar: document.getElementById('progressBar'),
+        goalText: document.getElementById('goalText'),
+        
+        // Status
+        statusDot: document.getElementById('statusIndicator'),
+        statusText: document.getElementById('statusText'),
+        
+        // Controls
+        manualInput: document.getElementById('manualTimeInput'),
+        
+        // Summaries
+        sessionBody: document.getElementById('sessionListBody'),
+        weeklyTotal: document.getElementById('weeklyTotal'),
+        monthlyTotal: document.getElementById('monthlyTotal'),
+        
+        // Table
+        tableTitle: document.getElementById('tableTitle'),
+        tableHead: document.getElementById('tableHead'),
+        btnToggleHistory: document.getElementById('btnToggleHistory'),
+        historyBtnText: document.getElementById('historyBtnText'),
+
+        // Personalization
+        greeting: document.getElementById('greetingDisplay'),
+        btnTheme: document.getElementById('btnThemeToggle'),
+        
+        // AI
+        plannerInput: document.getElementById('plannerInput'),
+        btnPlan: document.getElementById('btnPlan'),
+        plannerOutput: document.getElementById('plannerOutput'),
+        btnReview: document.getElementById('btnReview'),
+        reviewOutput: document.getElementById('reviewOutput'),
+        
+        // Modal
+        editModal: document.getElementById('editModal'),
+        editStartTime: document.getElementById('editStartTime'),
+        editEndTime: document.getElementById('editEndTime'),
+        btnSaveEdit: document.getElementById('btnSaveEdit'),
+        btnCancelEdit: document.getElementById('btnCancelEdit'),
+        btnDeleteSession: document.getElementById('btnDeleteSession')
+    };
+
+    // --- Persistence Helpers ---
+    
+    const getTodayKey = () => {
+        const d = new Date();
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    };
+
+    const loadData = () => {
+        // Load Data
+        const storedData = localStorage.getItem(STORAGE_KEY_DATA);
+        workData = storedData ? JSON.parse(storedData) : {};
+
+        // Load Settings
+        const storedPrefs = localStorage.getItem(STORAGE_KEY_PREFS);
+        if (storedPrefs) {
+            settings = { ...settings, ...JSON.parse(storedPrefs) };
+        }
+        
+        // Apply Theme immediately
+        applyTheme(settings.theme);
+        updateGreeting();
+        els.goalText.innerText = `(${settings.targetHours}h)`;
+    };
+
+    const saveData = () => {
+        localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(workData));
+        render();
+    };
+
+    const saveSettings = () => {
+        localStorage.setItem(STORAGE_KEY_PREFS, JSON.stringify(settings));
+        updateGreeting();
+        els.goalText.innerText = `(${settings.targetHours}h)`;
+        render(); // Re-render to update progress bars
+    };
+
+    // --- Formatting Helpers ---
+    
+    const formatDuration = (ms) => {
+        if (ms < 0) ms = 0;
+        const totalMinutes = Math.floor(ms / 60000);
+        const h = Math.floor(totalMinutes / 60);
+        const m = totalMinutes % 60;
+        return `${h}h ${m}m`;
+    };
+
+    const formatTime = (dateObj) => {
+        return dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+    };
+
+    const dateFromTimeInput = (timeStr) => {
+        if (!timeStr) return null;
+        const [h, m] = timeStr.split(':').map(Number);
+        const d = new Date();
+        d.setHours(h, m, 0, 0);
+        return d;
+    };
+    
+    const getHHMMFromDate = (dateObj) => {
+        const h = String(dateObj.getHours()).padStart(2, '0');
+        const m = String(dateObj.getMinutes()).padStart(2, '0');
+        return `${h}:${m}`;
+    };
+    
+    const setTimeOnDate = (originalDateStr, newTimeStr) => {
+        const d = new Date(originalDateStr);
+        const [h, m] = newTimeStr.split(':').map(Number);
+        d.setHours(h, m, 0, 0); // Reset seconds/ms for cleanliness
+        return d;
+    };
+
+    // --- Personalization Logic ---
+
+    const applyTheme = (theme) => {
+        if (theme === 'dark') {
+            document.body.setAttribute('data-theme', 'dark');
+            // Switch icon to Moon
+            els.btnTheme.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+        } else {
+            document.body.removeAttribute('data-theme');
+            // Switch icon to Sun
+            els.btnTheme.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
+        }
+    };
+
+    const updateGreeting = () => {
+        const h = new Date().getHours();
+        let timeGreeting = "Hello";
+        if (h < 12) timeGreeting = "Good Morning";
+        else if (h < 18) timeGreeting = "Good Afternoon";
+        else timeGreeting = "Good Evening";
+
+        els.greeting.innerHTML = `${timeGreeting}, ${settings.name} <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>`;
+    };
+
+    // --- Core Logic ---
+
+    const getTodaySessions = () => {
+        const key = getTodayKey();
+        return workData[key] || [];
+    };
+
+    const isRunning = () => {
+        const sessions = getTodaySessions();
+        return sessions.length > 0 && sessions[sessions.length - 1].end === null;
+    };
+
+    const calculateStats = () => {
+        const sessions = getTodaySessions();
+        const now = new Date();
+        let totalMs = 0;
+        let firstStart = null;
+
+        sessions.forEach((s, index) => {
+            const start = new Date(s.start);
+            if (index === 0) firstStart = start;
+
+            if (s.end) {
+                const end = new Date(s.end);
+                totalMs += (end - start);
+            } else {
+                // Currently running
+                totalMs += (now - start);
+            }
+        });
+
+        return { totalMs, firstStart, count: sessions.length };
+    };
+
+    const calculateHistoryStats = () => {
+        const now = new Date();
+        const currentWeekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay());
+        const currentMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+
+        let weekMs = 0;
+        let monthMs = 0;
+
+        const todayKey = getTodayKey();
+
+        Object.keys(workData).forEach(dateKey => {
+            if (dateKey === todayKey) return; // Skip today in loop
+
+            const dateObj = new Date(dateKey);
+            let dTotal = 0;
+            workData[dateKey].forEach(s => {
+                if(s.end) dTotal += (new Date(s.end) - new Date(s.start));
+            });
+
+            if (dateObj >= currentWeekStart) weekMs += dTotal;
+            if (dateObj >= currentMonthStart) monthMs += dTotal;
+        });
+
+        // Add today
+        const tStats = calculateStats();
+        weekMs += tStats.totalMs;
+        monthMs += tStats.totalMs;
+
+        return { weekMs, monthMs };
+    };
+
+    // --- Actions ---
+
+    const startSession = (customStartDate = null) => {
+        const key = getTodayKey();
+        if (!workData[key]) workData[key] = [];
+
+        const sessions = workData[key];
+        if (sessions.length > 0 && sessions[sessions.length - 1].end === null) {
+            alert("A session is already running!");
+            return;
+        }
+
+        const start = customStartDate || new Date();
+        sessions.push({
+            start: start.toISOString(),
+            end: null
+        });
+        saveData();
+    };
+
+    const stopSession = (customEndDate = null) => {
+        const key = getTodayKey();
+        const sessions = workData[key] || [];
+
+        if (sessions.length === 0 || sessions[sessions.length - 1].end !== null) {
+            alert("No active session to stop.");
+            return;
+        }
+
+        const activeSession = sessions[sessions.length - 1];
+        const startTime = new Date(activeSession.start);
+        const endTime = customEndDate || new Date();
+
+        if (endTime < startTime) {
+            alert("End time cannot be before start time.");
+            return;
+        }
+
+        if (!customEndDate) {
+            const duration = endTime - startTime;
+            if (duration < SHORT_SESSION_WARNING_MS) {
+                if (!confirm("Session is less than 5 minutes. Stop anyway?")) {
+                    return;
+                }
+            }
+        }
+
+        activeSession.end = endTime.toISOString();
+        saveData();
+    };
+
+    const resetToday = () => {
+        if (confirm("Are you sure you want to delete all sessions for today? This cannot be undone.")) {
+            const key = getTodayKey();
+            delete workData[key];
+            saveData();
+        }
+    };
+
+    const exportCSV = () => {
+        let csvContent = "data:text/csv;charset=utf-8,Date,Start Time,End Time,Duration (Minutes)\n";
+        const dates = Object.keys(workData).sort().reverse();
+        dates.forEach(date => {
+            workData[date].forEach(s => {
+                const start = new Date(s.start);
+                const startStr = formatTime(start);
+                let endStr = "Running";
+                let durationMins = 0;
+                if (s.end) {
+                    const end = new Date(s.end);
+                    endStr = formatTime(end);
+                    durationMins = Math.round((end - start) / 60000);
+                } else {
+                    durationMins = Math.round((new Date() - start) / 60000);
+                }
+                csvContent += `${date},${startStr},${endStr},${durationMins}\n`;
+            });
+        });
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", `work_sessions_${getTodayKey()}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    };
+    
+    // --- Modal Actions ---
+    
+    window.openEditModal = (dateKey, index) => {
+        const sessions = workData[dateKey];
+        if(!sessions || !sessions[index]) return;
+        
+        currentEditDateKey = dateKey;
+        currentEditIndex = index;
+        
+        const s = sessions[index];
+        const startDate = new Date(s.start);
+        els.editStartTime.value = getHHMMFromDate(startDate);
+        
+        if(s.end) {
+            const endDate = new Date(s.end);
+            els.editEndTime.value = getHHMMFromDate(endDate);
+        } else {
+            els.editEndTime.value = "";
+        }
+        
+        els.editModal.classList.add('open');
+    };
+    
+    const closeEditModal = () => {
+        els.editModal.classList.remove('open');
+        currentEditDateKey = null;
+        currentEditIndex = null;
+    };
+    
+    const saveEdit = () => {
+        if(currentEditDateKey === null || currentEditIndex === null) return;
+        
+        const s = workData[currentEditDateKey][currentEditIndex];
+        const startInput = els.editStartTime.value;
+        const endInput = els.editEndTime.value;
+        
+        if(!startInput) return alert("Start time is required");
+        
+        // Construct new dates based on original dates (to keep day same)
+        const newStart = setTimeOnDate(s.start, startInput);
+        let newEnd = null;
+        
+        if(endInput) {
+            newEnd = setTimeOnDate(s.start, endInput); // Use start date base to ensure same day
+            if(newEnd < newStart) {
+                return alert("End time cannot be before start time");
+            }
+        }
+        
+        // Update object
+        s.start = newStart.toISOString();
+        s.end = newEnd ? newEnd.toISOString() : null;
+        
+        saveData();
+        closeEditModal();
+    };
+    
+    const deleteSession = () => {
+        if(currentEditDateKey === null || currentEditIndex === null) return;
+        if(!confirm("Are you sure you want to delete this session?")) return;
+        
+        workData[currentEditDateKey].splice(currentEditIndex, 1);
+        
+        // Cleanup if empty
+        if(workData[currentEditDateKey].length === 0) {
+            delete workData[currentEditDateKey];
+        }
+
+        saveData();
+        closeEditModal();
+    };
+
+    // --- Rendering ---
+
+    const render = () => {
+        const stats = calculateStats();
+        const history = calculateHistoryStats();
+        const running = isRunning();
+        const TARGET_MS = settings.targetHours * 60 * 60 * 1000;
+
+        // 1. Clock
+        const now = new Date();
+        els.clock.innerText = now.toLocaleTimeString([], { hour12: false });
+
+        // 2. Start Time
+        els.startTime.innerText = stats.firstStart ? formatTime(stats.firstStart) : "--:--";
+
+        // 3. Hours Worked & Dynamic Title/Pulse
+        const durationStr = formatDuration(stats.totalMs);
+        els.hoursWorked.innerText = durationStr;
+
+        const cardHours = document.getElementById('cardHoursWorked');
+        if (running) {
+            document.title = `▶ (${durationStr}) Work Timer`;
+            cardHours.classList.add('active-timer');
+        } else {
+            document.title = "Work Timer";
+            cardHours.classList.remove('active-timer');
+        }
+
+        // 4. Time Remaining
+        const remainingMs = TARGET_MS - stats.totalMs;
+        if (remainingMs <= 0) {
+            els.timeRemaining.innerText = "Target reached!";
+            els.timeRemaining.className = "stat-value text-green";
+        } else {
+            els.timeRemaining.innerText = `${formatDuration(remainingMs)} left`;
+            els.timeRemaining.className = "stat-value"; 
+        }
+
+        // 5. Progress Bar
+        let pct = (stats.totalMs / TARGET_MS) * 100;
+        if (pct > 100) pct = 100;
+        const pctDisplay = ((stats.totalMs / TARGET_MS) * 100).toFixed(1);
+        
+        els.progressPercent.innerText = `${pctDisplay}%`;
+        els.progressBar.style.width = `${pct}%`;
+        els.progressBar.innerText = `${formatDuration(stats.totalMs)}`;
+        
+        if (stats.totalMs >= TARGET_MS) {
+            els.progressBar.classList.add('complete');
+        } else {
+            els.progressBar.classList.remove('complete');
+        }
+
+        // 6. Status Indicator
+        if (running) {
+            els.statusDot.classList.add('active');
+            els.statusText.innerText = "Timer Running";
+            els.statusText.style.color = "var(--accent-green)";
+        } else {
+            els.statusDot.classList.remove('active');
+            els.statusText.innerText = "Timer Idle";
+            els.statusText.style.color = "var(--text-secondary)";
+        }
+
+        // 7. History Summary
+        els.weeklyTotal.innerText = formatDuration(history.weekMs);
+        els.monthlyTotal.innerText = formatDuration(history.monthMs);
+
+        // 8. Session Table & Toggle Logic
+        let tableRows = [];
+        
+        if (viewMode === 'today') {
+            // Setup Header for Today
+            els.tableTitle.innerText = "Today's Sessions";
+            els.historyBtnText.innerText = "View History";
+            els.tableHead.innerHTML = `
+                <tr>
+                    <th>Start</th>
+                    <th>End</th>
+                    <th>Duration</th>
+                    <th style="text-align: right;">Actions</th>
+                </tr>
+            `;
+
+            const todayKey = getTodayKey();
+            const sessions = workData[todayKey] || [];
+            
+            // Map first to preserve original index before reversing
+            tableRows = sessions.map((s, index) => ({
+                s, 
+                dateKey: todayKey, 
+                index, 
+                isToday: true
+            })).reverse();
+
+        } else {
+            // Setup Header for History
+            els.tableTitle.innerText = "Full History Log";
+            els.historyBtnText.innerText = "Back to Today";
+            els.tableHead.innerHTML = `
+                <tr>
+                    <th>Date</th>
+                    <th>Start</th>
+                    <th>End</th>
+                    <th>Duration</th>
+                    <th style="text-align: right;">Actions</th>
+                </tr>
+            `;
+
+            // Collect ALL sessions
+            const allDates = Object.keys(workData).sort().reverse();
+            allDates.forEach(dateKey => {
+                const sessions = workData[dateKey];
+                // sessions within a day reverse chronological
+                const dailyRows = sessions.map((s, index) => ({
+                    s, 
+                    dateKey, 
+                    index, 
+                    isToday: false
+                })).reverse();
+                tableRows = tableRows.concat(dailyRows);
+            });
+        }
+
+        // Render Rows
+        let html = '';
+        tableRows.forEach(item => {
+            const { s, dateKey, index } = item;
+            const start = new Date(s.start);
+            const end = s.end ? new Date(s.end) : null;
+            const duration = end ? (end - start) : (now - start);
+            
+            let dateCell = '';
+            if (viewMode === 'history') {
+                dateCell = `<td>${dateKey}</td>`;
+            }
+
+            html += `
+                <tr>
+                    ${dateCell}
+                    <td>${formatTime(start)}</td>
+                    <td>${end ? formatTime(end) : '<span class="text-green" style="font-weight:600;">Active</span>'}</td>
+                    <td>${formatDuration(duration)}</td>
+                    <td style="text-align:right;">
+                        <button class="icon-btn-sm" style="margin-left:auto;" onclick="openEditModal('${dateKey}', ${index})">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                        </button>
+                    </td>
+                </tr>
+            `;
+        });
+
+        if (tableRows.length === 0) {
+            const colSpan = viewMode === 'history' ? 5 : 4;
+            html = `<tr><td colspan="${colSpan}" style="text-align:center; color:var(--text-secondary); padding: 24px;">No sessions found</td></tr>`;
+        }
+        els.sessionBody.innerHTML = html;
+    };
+
+    // --- Gemini AI Integration ---
+
+    const callGemini = async (prompt) => {
+        if (!apiKey) {
+            throw new Error("Gemini API key is not configured. Set apiKey in the script (but do not commit it).");
+        }
+
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const payload = { contents: [{ parts: [{ text: prompt }] }] };
+
+        let delay = 1000;
+        for (let i = 0; i < 5; i++) {
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
+                const data = await response.json();
+                return data.candidates?.[0]?.content?.parts?.[0]?.text || "No response generated.";
+            } catch (error) {
+                if (i === 4) throw error;
+                await new Promise(resolve => setTimeout(resolve, delay));
+                delay *= 2;
+            }
+        }
+    };
+
+    const handlePlan = async () => {
+        const tasks = els.plannerInput.value.trim();
+        if (!tasks) return alert("Please enter some tasks first.");
+        els.btnPlan.innerText = "Thinking... 🤖";
+        els.btnPlan.disabled = true;
+        els.plannerOutput.classList.add('hidden');
+
+        try {
+            const now = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            const remainingText = els.timeRemaining.innerText;
+            const prompt = `
+                I am ${settings.name}, using a work timer app.
+                Current time: ${now}.
+                Time remaining: ${remainingText}.
+                My Tasks: "${tasks}".
+                Generate a simple, time-blocked schedule for me. Keep it concise.
+            `;
+            const result = await callGemini(prompt);
+            els.plannerOutput.innerText = result;
+            els.plannerOutput.classList.remove('hidden');
+        } catch (err) {
+            els.plannerOutput.innerText = "Error generating plan.";
+            els.plannerOutput.classList.remove('hidden');
+        } finally {
+            els.btnPlan.innerText = "Generate Schedule ✨";
+            els.btnPlan.disabled = false;
+        }
+    };
+
+    const handleReview = async () => {
+        els.btnReview.innerText = "Analyzing... 🤖";
+        els.btnReview.disabled = true;
+        els.reviewOutput.classList.add('hidden');
+        try {
+            const sessions = getTodaySessions();
+            const hoursWorked = els.hoursWorked.innerText;
+            const readableSessions = sessions.map(s => {
+                const st = new Date(s.start).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                const en = s.end ? new Date(s.end).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : "Running";
+                return `${st} to ${en}`;
+            }).join(", ");
+            const prompt = `
+                Act as a friendly productivity coach for ${settings.name}.
+                Work log: [${readableSessions}].
+                Total: ${hoursWorked}. Goal: ${settings.targetHours} hours.
+                Give 1 observation and 1 motivational tip.
+            `;
+            const result = await callGemini(prompt);
+            els.reviewOutput.innerText = result;
+            els.reviewOutput.classList.remove('hidden');
+        } catch (err) {
+            els.reviewOutput.innerText = "Error analyzing data.";
+            els.reviewOutput.classList.remove('hidden');
+        } finally {
+            els.btnReview.innerText = "Analyze My Day ✨";
+            els.btnReview.disabled = false;
+        }
+    };
+
+    // --- Listeners ---
+
+    document.getElementById('btnStartNow').addEventListener('click', () => startSession());
+    document.getElementById('btnStopNow').addEventListener('click', () => stopSession());
+    document.getElementById('btnReset').addEventListener('click', resetToday);
+    document.getElementById('btnDownloadCSV').addEventListener('click', exportCSV);
+
+    document.getElementById('btnManualStart').addEventListener('click', () => {
+        const val = els.manualInput.value;
+        if (!val) return alert("Please select a time.");
+        startSession(dateFromTimeInput(val));
+    });
+
+    document.getElementById('btnManualStop').addEventListener('click', () => {
+        const val = els.manualInput.value;
+        if (!val) return alert("Please select a time.");
+        stopSession(dateFromTimeInput(val));
+    });
+
+    // Personalization Listeners
+    els.btnTheme.addEventListener('click', () => {
+        settings.theme = settings.theme === 'light' ? 'dark' : 'light';
+        applyTheme(settings.theme);
+        saveSettings();
+    });
+
+    els.greeting.addEventListener('click', () => {
+        const newName = prompt("What should I call you?", settings.name);
+        if (newName && newName.trim()) {
+            settings.name = newName.trim();
+            saveSettings();
+        }
+    });
+
+    els.goalText.addEventListener('click', () => {
+        const newGoal = prompt("Set your daily goal (in hours):", settings.targetHours);
+        if (newGoal && !isNaN(newGoal)) {
+            settings.targetHours = parseFloat(newGoal);
+            saveSettings();
+        }
+    });
+
+    // Toggle View Mode
+    els.btnToggleHistory.addEventListener('click', () => {
+        viewMode = viewMode === 'today' ? 'history' : 'today';
+        render();
+    });
+
+    els.btnPlan.addEventListener('click', handlePlan);
+    els.btnReview.addEventListener('click', handleReview);
+    
+    // Modal Listeners
+    els.btnCancelEdit.addEventListener('click', closeEditModal);
+    els.btnSaveEdit.addEventListener('click', saveEdit);
+    els.btnDeleteSession.addEventListener('click', deleteSession);
+    
+    // Close modal on outside click
+    els.editModal.addEventListener('click', (e) => {
+        if(e.target === els.editModal) closeEditModal();
+    });
+
+    // Start
+    try {
+        loadData();
+    } catch(e) {
+        console.warn("Storage failed", e);
+        updateGreeting();
+        els.goalText.innerText = `(${settings.targetHours}h)`;
+    }
+    render();
+    setInterval(render, 1000);
+    setInterval(updateGreeting, 60000); 
+
+</script>
+</body>
+</html>
